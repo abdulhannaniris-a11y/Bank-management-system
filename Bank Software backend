@@ -1,0 +1,556 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+/* ACCOUNT */
+class Account {
+private:
+    double balance;
+
+public:
+    string accountNo;
+
+    Account()
+    {
+        balance = 0;
+    }
+
+    void deposit(double amt)
+    {
+        if (amt > 0)
+        {
+            balance += amt;
+            cout << " Amount deposited successfully.\n";
+        }
+        else
+        {
+            cout << " Invalid amount.\n";
+        }
+    }
+
+    bool withdraw(double amt)
+    {
+        if (amt > 0 && amt <= balance)
+        {
+            balance -= amt;
+            cout << " Withdrawal successful.\n";
+            return true;
+        }
+        else
+        {
+            cout << " Insufficient balance.\n";
+            return false;
+        }
+    }
+
+    void showBalance()
+    {
+        cout << " Current Balance: " << balance << endl;
+    }
+
+    double getBalance()
+    {
+        return balance;
+    }
+};
+
+/*  USER (ABSTRACT)  */
+class User {
+public:
+    virtual void create() = 0;
+    virtual bool login() = 0;
+    virtual void viewProfile() = 0;
+    virtual ~User() {}
+};
+
+/*  EMPLOYEE  */
+class Employee : public User {
+private:
+    double salary;
+
+public:
+    string id, name;
+    int attendance;
+    int leaves;
+
+    Employee()
+    {
+        attendance = 0;
+        leaves = 0;
+        salary = 30000;
+    }
+
+    void create()
+    {
+        cin.ignore();
+        while (true)
+        {
+            cout << "Enter Employee Name: ";
+            getline(cin, name);
+            if (!name.empty()) break;
+        }
+
+        while (true)
+        {
+            cout << "Enter Employee ID: ";
+            getline(cin, id);
+            if (!id.empty()) break;
+        }
+    }
+
+    bool login()
+    {
+        cin.ignore();
+        string eid, ename;
+        cout << "Employee Name: ";
+        getline(cin, ename);
+        cout << "Employee ID: ";
+        getline(cin, eid);
+        if (id == eid && name == ename)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    void markAttendance()
+    {
+        attendance++;
+        cout << " Attendance marked.\n";
+    }
+
+    void takeLeave()
+    {
+        leaves++;
+        cout << " Leave recorded.\n";
+    }
+
+    void viewAttendance()
+    {
+        cout << " Attendance: " << attendance << ", Leaves: " << leaves << endl;
+    }
+
+    void calculateSalary()
+    {
+        double total = salary + (attendance * 500) - (leaves * 1000);
+        cout << " Total Salary: " << total << endl;
+    }
+
+    void viewProfile()
+    {
+        cout << "\n--- Employee Profile ---\n";
+        cout << "Name: " << name << endl;
+        cout << "ID: " << id << endl;
+        cout << "Attendance: " << attendance << endl;
+        cout << "Leaves: " << leaves << endl;
+        cout << "Base Salary: " << salary << endl;
+    }
+
+    void resetAttendance()
+    {
+        attendance = 0;
+        leaves = 0;
+    }
+
+    void employeeMenu()
+    {
+        int ch;
+        do
+        {
+            cout << "\n--- EMPLOYEE MENU ---\n";
+            cout << "1. Mark Attendance\n";
+            cout << "2. Take Leave\n";
+            cout << "3. View Attendance\n";
+            cout << "4. View Profile\n";
+            cout << "5. View Salary\n";
+            cout << "6. Logout\n";
+            cout << "Choice: ";
+            cin >> ch;
+
+            if (ch == 1)
+            {
+                markAttendance();
+            }
+            else if (ch == 2)
+            {
+                takeLeave();
+            }
+            else if (ch == 3)
+            {
+                viewAttendance();
+            }
+            else if (ch == 4)
+            {
+                viewProfile();
+            }
+            else if (ch == 5)
+            {
+                calculateSalary();
+            }
+            else if (ch != 6)
+            {
+                cout << "❌ Invalid choice.\n";
+            }
+
+        } while (ch != 6);
+    }
+};
+
+/* CUSTOMER \ */
+class Customer : public User {
+private:
+    string password;
+    Account acc;
+    string history[50];
+    double historyAmt[50];
+    string historyType[50];
+    int hCount;
+
+public:
+    string id, name;
+
+    Customer()
+    {
+        hCount = 0;
+    }
+
+    void create()
+    {
+        cin.ignore();
+        while (true)
+        {
+            cout << "Customer Name: ";
+            getline(cin, name);
+            if (!name.empty()) break;
+        }
+
+        while (true)
+        {
+            cout << "Customer ID: ";
+            getline(cin, id);
+            if (!id.empty()) break;
+        }
+
+        while (true)
+        {
+            cout << "Password: ";
+            getline(cin, password);
+            if (!password.empty()) break;
+        }
+
+        while (true)
+        {
+            cout << "Account Number: ";
+            getline(cin, acc.accountNo);
+            if (!acc.accountNo.empty()) break;
+        }
+    }
+
+    bool login()
+    {
+        cin.ignore();
+        string cid, pass;
+        cout << "Customer ID: ";
+        getline(cin, cid);
+        cout << "Password: ";
+        getline(cin, pass);
+        if (id == cid && password == pass)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    string getID()
+    {
+        return id;
+    }
+
+    void addHistory(string type, double amt)
+    {
+        if (hCount < 50)
+        {
+            historyType[hCount] = type;
+            historyAmt[hCount] = amt;
+            hCount++;
+        }
+    }
+
+    void viewHistory()
+    {
+        if (hCount == 0)
+        {
+            cout << "No transactions yet.\n";
+        }
+        else
+        {
+            cout << "\n--- Transaction History ---\n";
+            for (int i = 0; i < hCount; i++)
+            {
+                cout << i + 1 << ". " << historyType[i] << " " << historyAmt[i] << endl;
+            }
+        }
+    }
+
+    void viewProfile()
+    {
+        cout << "\n--- Customer Profile ---\n";
+        cout << "Name: " << name << endl;
+        cout << "ID: " << id << endl;
+        acc.showBalance();
+    }
+
+    void customerMenu(Customer customers[], int cCount)
+    {
+        int ch;
+        do
+        {
+            cout << "\n--- CUSTOMER MENU ---\n";
+            cout << "1. Deposit\n";
+            cout << "2. Withdraw\n";
+            cout << "3. View Balance\n";
+            cout << "4. View Profile\n";
+            cout << "5. Transaction History\n";
+            cout << "6. Change Password\n";
+            cout << "7. Transfer Money\n";
+            cout << "8. Logout\n";
+            cout << "Choice: ";
+            cin >> ch;
+
+            if (ch == 1)
+            {
+                double amt;
+                cout << "Amount: ";
+                cin >> amt;
+                acc.deposit(amt);
+                addHistory("Deposit", amt);
+            }
+            else if (ch == 2)
+            {
+                double amt;
+                cout << "Amount: ";
+                cin >> amt;
+                if (acc.withdraw(amt))
+                {
+                    addHistory("Withdraw", amt);
+                }
+            }
+            else if (ch == 3)
+            {
+                acc.showBalance();
+            }
+            else if (ch == 4)
+            {
+                viewProfile();
+            }
+            else if (ch == 5)
+            {
+                viewHistory();
+            }
+            else if (ch == 6)
+            {
+                cin.ignore();
+                string oldPass, newPass;
+                cout << "Old Password: ";
+                getline(cin, oldPass);
+                if (oldPass == password)
+                {
+                    cout << "New Password: ";
+                    getline(cin, newPass);
+                    password = newPass;
+                    cout << "Password changed successfully.\n";
+                }
+                else
+                {
+                    cout << " Wrong password.\n";
+                }
+            }
+            else if (ch == 7)
+            {
+                cin.ignore();
+                string rid;
+                double amt;
+                cout << "Receiver ID: ";
+                getline(cin, rid);
+                cout << "Amount: ";
+                cin >> amt;
+
+                bool found = false;
+                for (int i = 0; i < cCount; i++)
+                {
+                    if (customers[i].getID() == rid)
+                    {
+                        if (acc.withdraw(amt))
+                        {
+                            customers[i].acc.deposit(amt);
+                            addHistory("Transfer to " + rid, amt);
+                            cout << "✅ Money transferred.\n";
+                        }
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found)
+                {
+                    cout << "❌ Receiver not found.\n";
+                }
+            }
+            else if (ch != 8)
+            {
+                cout << "❌ Invalid choice.\n";
+            }
+
+        } while (ch != 8);
+    }
+};
+
+/*\ADMIN  */
+class Admin {
+public:
+    void addEmployee(Employee emp[], int& eCount)
+    {
+        if (eCount < 10)
+        {
+            emp[eCount++].create();
+            cout << "✅ Employee added successfully.\n";
+        }
+        else
+        {
+            cout << "❌ Employee limit reached.\n";
+        }
+    }
+
+    void addCustomer(Customer cust[], int& cCount)
+    {
+        if (cCount < 20)
+        {
+            cust[cCount++].create();
+            cout << "Customer added successfully.\n";
+        }
+        else
+        {
+            cout << " Customer limit reached.\n";
+        }
+    }
+
+    void viewEmployees(Employee emp[], int eCount)
+    {
+        if (eCount == 0)
+        {
+            cout << "No employees found.\n";
+        }
+        else
+        {
+            for (int i = 0; i < eCount; i++)
+            {
+                emp[i].viewProfile();
+            }
+        }
+    }
+
+    void viewCustomers(Customer cust[], int cCount)
+    {
+        if (cCount == 0)
+        {
+            cout << "No customers found.\n";
+        }
+        else
+        {
+            for (int i = 0; i < cCount; i++)
+            {
+                cust[i].viewProfile();
+            }
+        }
+    }
+
+    void resetEmployeeAttendance(Employee emp[], int eCount)
+    {
+        if (eCount == 0)
+        {
+            cout << "No employees to reset.\n";
+        }
+        else
+        {
+            for (int i = 0; i < eCount; i++)
+            {
+                emp[i].resetAttendance();
+            }
+            cout << " Attendance reset successfully.\n";
+        }
+    }
+};
+
+/*  MAIN  */
+int main()
+{
+    Employee employees[10];
+    Customer customers[20];
+    User* userPtr = nullptr; // polymorphic pointer
+    int empCount = 0, custCount = 0;
+    Admin admin;
+    int choice;
+
+    while (true)
+    {
+        cout << "\n===== BANK SYSTEM =====\n";
+        cout << "1. Admin\n";
+        cout << "2. Employee\n";
+        cout << "3. Customer\n";
+        cout << "4. Exit\n";
+        cout << "Choice: ";
+        cin >> choice;
+
+        if (choice == 4) break;
+
+        if (choice == 1)
+        {
+            int ch;
+            cout << "\n1. Add Employee\n2. Add Customer\n3. View Employees\n4. View Customers\n5. Reset Attendance\nChoice: ";
+            cin >> ch;
+
+            if (ch == 1) admin.addEmployee(employees, empCount);
+            else if (ch == 2) admin.addCustomer(customers, custCount);
+            else if (ch == 3) admin.viewEmployees(employees, empCount);
+            else if (ch == 4) admin.viewCustomers(customers, custCount);
+            else if (ch == 5) admin.resetEmployeeAttendance(employees, empCount);
+            else cout << " Invalid choice.\n";
+        }
+        else if (choice == 2)
+        {
+            bool found = false;
+            for (int i = 0; i < empCount; i++)
+            {
+                userPtr = &employees[i];
+                if (userPtr->login())
+                {
+                    found = true;
+                    employees[i].employeeMenu();
+                    break;
+                }
+            }
+            if (!found) cout << " Employee not found.\n";
+        }
+        else if (choice == 3)
+        {
+            bool found = false;
+            for (int i = 0; i < custCount; i++)
+            {
+                userPtr = &customers[i];
+                if (userPtr->login())
+                {
+                    found = true;
+                    customers[i].customerMenu(customers, custCount);
+                    break;
+                }
+            }
+            if (!found) cout << " Customer not found.\n";
+        }
+    }
+    return 0;
+}
